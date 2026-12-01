@@ -1,0 +1,28 @@
+{# Likes, reposts and replies backfed from Bluesky, Mastodon and X. Filled in by /js/social.js from /api/social; stays hidden until the post has been syndicated. #}
+<section id="social" data-url="{{ page.url }}" hidden aria-labelledby="social-heading" class="max-w-7xl mx-auto px-5 mt-16 md:grid md:gap-x-10 md:grid-cols-10">
+  <div class="col-start-3 col-end-9 border-t border-gray-200 dark:border-gray-800 pt-10 text-gray-700 dark:text-gray-300">
+    <h2 id="social-heading" class="font-bold text-3xl tracking-tighter mb-2">Reactions</h2>
+    <p data-social="summary" class="text-sm text-gray-500 dark:text-gray-400 mb-8"></p>
+
+    <div data-social="likes" hidden class="mb-8">
+      <h3 class="text-xs tracking-widest uppercase text-gray-400 mb-3"></h3>
+      <ul class="flex flex-wrap pl-2"></ul>
+    </div>
+
+    <div data-social="reposts" hidden class="mb-8">
+      <h3 class="text-xs tracking-widest uppercase text-gray-400 mb-3"></h3>
+      <ul class="flex flex-wrap pl-2"></ul>
+    </div>
+
+    <div data-social="replies" hidden class="mb-8">
+      <h3 class="text-xs tracking-widest uppercase text-gray-400 mb-3"></h3>
+      <ol class="space-y-6"></ol>
+    </div>
+
+    <p class="text-base">
+      Join the conversation on
+      <span data-social="links" class="inline-flex flex-wrap gap-2 align-middle ml-1"></span>
+    </p>
+  </div>
+</section>
+<script type="module" src="/js/social.js"></script>

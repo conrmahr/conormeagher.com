@@ -1,14 +1,9 @@
 ---
 layout: base.njk
 pagination:
-  data: collections
+  data: collections.tagList
   size: 1
   alias: tag
-  filter:
-    - all
-    - tagList
-    - works
-    - posts
   addAllPagesToCollections: true
 eleventyComputed:
   metaTitle: "{{ tag }} articles"

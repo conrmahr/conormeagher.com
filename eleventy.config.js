@@ -8,12 +8,14 @@ import markdownItFootnote from 'markdown-it-footnote'
 import pluginRss from '@11ty/eleventy-plugin-rss'
 import pluginSyntaxHighlight from '@11ty/eleventy-plugin-syntaxhighlight'
 import embedEverything from 'eleventy-plugin-embed-everything'
+import { xUsername, fediverseHandle } from './lib/socials.js'
 
 export default function (eleventyConfig) {
 	eleventyConfig.addPassthroughCopy('./src/css/styles.css')
 	eleventyConfig.addPassthroughCopy('./src/browserconfig.xml')
 	eleventyConfig.addPassthroughCopy('./src/site.webmanifest')
 	eleventyConfig.addPassthroughCopy('./src/img')
+	eleventyConfig.addPassthroughCopy('./src/js')
 	eleventyConfig.addPassthroughCopy('./src/_redirects')
 
 	eleventyConfig.addPlugin(pluginNavigation)
@@ -23,6 +25,19 @@ export default function (eleventyConfig) {
 		add: ['twitter', 'soundcloud', 'youtube']
 	  });
 	eleventyConfig.setDataDeepMerge(true)
+
+	// Drafts: posts without `published: true` are left out of production
+	// builds entirely (no page, feed, sitemap or prev/next link), but still
+	// render under `npm start` so they can be previewed locally.
+	eleventyConfig.addPreprocessor('drafts', 'md', (data) => {
+		const isPost = data.tags?.includes('posts')
+		if (isPost && !data.published && process.env.ELEVENTY_RUN_MODE === 'build') {
+			return false
+		}
+	})
+
+	eleventyConfig.addFilter('xUsername', xUsername)
+	eleventyConfig.addFilter('fediverseHandle', fediverseHandle)
 
 	eleventyConfig.addShortcode('respimg', (path, alt, style) => {
 		const fetchBase = `https://res.cloudinary.com/${eleventyConfig.cloudinaryCloudName}/image/upload/`
@@ -128,7 +143,7 @@ export default function (eleventyConfig) {
 
 				tags = tags.filter(function (item) {
 					switch (item) {
-						// this list should match the `filter` list in tags.njk
+						// internal tags; tags.njk builds one page per tag in this list
 						case 'works':
 						case 'posts':
 							return false

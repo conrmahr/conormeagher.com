@@ -26,7 +26,13 @@
   <meta name="twitter:url" content="{{ page.url | url | absoluteUrl(metadata.url)}}">
   <meta name="twitter:title" content="{{ metaTitle | safe }}">
   <meta name="twitter:description" content="{{ metaDescription | safe }}">
-  <meta name="twitter:creator" content="@conrmahr">
+  {%- set xUrl = metadata.socials.twitter or metadata.socials.x %}
+  {%- if xUrl %}
+  <meta name="twitter:creator" content="@{{ xUrl | xUsername }}">
+  {%- endif %}
+  {%- if metadata.socials.mastodon %}
+  <meta name="fediverse:creator" content="{{ metadata.socials.mastodon | fediverseHandle }}">
+  {%- endif %}
   
   {%- if featuredImg %}
   <meta name="twitter:image" content="https://res.cloudinary.com/conrmahr/image/upload/v1612884943/conr.dev/{{featuredImg}}.png">

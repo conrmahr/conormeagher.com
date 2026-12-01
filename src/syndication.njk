@@ -1,0 +1,20 @@
+---
+permalink: /syndication.json
+eleventyExcludeFromCollections: true
+---
+{%- set items = [] -%}
+{%- for post in collections.posts | reverse -%}
+{%- if post.data.published and post.data.syndicate !== false -%}
+{%- set items = (items.push({
+  url: post.url | absoluteUrl(metadata.url),
+  path: post.url,
+  title: post.data.title,
+  text: post.data.socialText or post.data.metaDescription or post.data.description or post.data.title,
+  description: post.data.metaDescription or post.data.description or '',
+  date: post.date | dateToRfc3339,
+  image: ('https://res.cloudinary.com/conrmahr/image/upload/c_fill,w_1200,h_630,q_80,f_jpg/conr.dev/' + post.data.featuredImg + '.jpg') if post.data.featuredImg else '',
+  syndication: post.data.syndication or {}
+}), items) -%}
+{%- endif -%}
+{%- endfor -%}
+{{ items | dump | safe }}
