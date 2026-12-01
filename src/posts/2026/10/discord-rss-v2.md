@@ -10,6 +10,10 @@ tags: ["Discord", "RSS", "Node.js", "Svelte-Kit", "Auth.js", "Railway"]
 date: 2026-10-16T17:00:00Z
 updated:
 published: true
+syndication:
+  bluesky: https://bsky.app/profile/conr.dev/post/3my3fus3jjs2h
+  mastodon: https://front-end.social/@conr/117482066952680885
+  x: https://x.com/conrdotdev/status/2111479435979374650
 ---
 
 <div class="col-start-3 col-end-9">
