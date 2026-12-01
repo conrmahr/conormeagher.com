@@ -42,6 +42,10 @@ layout: base.njk
     {% endif %}
 </section>
 
+{% if tags and 'posts' in tags and published %}
+  {% include '../_components/_social.njk' %}
+{% endif %}
+
 {% block navigations %}
   {% include '../_components/_navigations.njk' %}
 {% endblock navigations %}

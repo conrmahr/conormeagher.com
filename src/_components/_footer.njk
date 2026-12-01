@@ -35,7 +35,9 @@
     <p class="p-5">
       <span class="inline-flex space-x-5 leading-tight">
         {% for item, url in metadata.socials %}
-          <a href="{{ url }}" target="_blank" rel="noreferrer" title="follow me on social" class="font-bold text-black hover:text-purple-800 dark:text-gray-200 dark:hover:text-yellow-200">{{ item }}.</a>
+          {% if loop.index <= 4 %}
+          <a href="{{ url }}" target="_blank" rel="me noreferrer" title="follow me on social" class="font-bold text-black hover:text-purple-800 dark:text-gray-200 dark:hover:text-yellow-200">{{ item }}.</a>
+          {% endif %}
         {% endfor %}
       </span>
     </p>

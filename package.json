@@ -1,6 +1,6 @@
 {
   "name": "11ty-portfolio",
-  "version": "3.1.1",
+  "version": "3.2.0",
   "description": "Minimal Poftfolio / blog template built with eleventy & tailwindcss.",
   "scripts": {
     "serve": "ELEVENTY_ENV=dev npx eleventy --serve",
@@ -32,6 +32,7 @@
   },
   "dependencies": {
     "@11ty/eleventy-upgrade-help": "^3.0.2",
+    "@netlify/blobs": "^11.1.12",
     "eleventy-plugin-embed-everything": "^1.21.2",
     "luxon": "^3.7.2",
     "markdown-it": "^15.0.3",
