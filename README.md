@@ -27,9 +27,19 @@ Account handles, the Mastodon instance and the X username all come from `socials
 | -------- | --------- |
 | Bluesky  | `BLUESKY_APP_PASSWORD` (Settings → App passwords), optional `BLUESKY_SERVICE` if your PDS isn't bsky.social |
 | Mastodon | `MASTODON_ACCESS_TOKEN` (Preferences → Development → New application, scope `write:statuses`) |
-| X        | `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_SECRET` (app with Read+Write user auth); optional `X_BEARER_TOKEN` for like/repost/reply counts |
+| X        | `X_CLIENT_ID`, `X_CLIENT_SECRET` (OAuth 2.0 keys) and `X_REFRESH_TOKEN` (see below); optional `X_BEARER_TOKEN` for like/repost/reply counts |
 
 On X only counts are backfed. Listing likers and replies needs X's paid read API.
+
+#### Connecting X
+
+X apps created from December 2026 can't use OAuth 1.0a, so posting uses OAuth 2.0 with a refresh token.
+
+1. In the X developer console, open your app's **User authentication settings**: set permissions to **Read and write**, type **Web App (confidential client)**, and add the callback URL `http://127.0.0.1:8787/callback`.
+2. Sign in once with the OAuth 2.0 authorization code flow (PKCE), scopes `tweet.read tweet.write users.read offline.access`, while signed in as the account that should post.
+3. Save the printed refresh token in Netlify as `X_REFRESH_TOKEN` and redeploy.
+
+X replaces the refresh token every time it's used, so the function keeps the latest one in Netlify Blobs (`auth/x` in the `syndication` store). `X_REFRESH_TOKEN` only seeds it. If posting to X starts failing with `invalid_request` or `invalid_grant`, sign in again and save the new refresh token.
 
 ### Front matter
 
