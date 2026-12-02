@@ -336,20 +336,88 @@ export function parseXUrl(url) {
 	return { id: m[1], url }
 }
 
-// X's read API is paid, so only counts are fetched and only when a bearer
-// token is configured. Replies/likers aren't listed.
-export async function readX({ id, url }) {
-	const out = { url, counts: { likes: 0, reposts: 0, replies: 0 }, likes: [], reposts: [], replies: [] }
-	if (!env('X_BEARER_TOKEN')) return out
-	const { data } = await fetchJSON(`https://api.x.com/2/tweets/${id}?tweet.fields=public_metrics`, {
+// X's read API is paid, so it's only called when a bearer token is set, and
+// /api/social caches the result for 6 hours. Likers and reposters aren't
+// listed (counts only). Replies come from recent search, which only covers
+// the last 7 days, so replies found earlier are kept from `previous` (the
+// last cached result) and merged with new ones.
+const xPerson = (u = {}) => ({
+	name: u.name || u.username || 'Unknown',
+	handle: '@' + (u.username || 'unknown'),
+	// _normal is 48px; _bigger is 73px and still small.
+	avatar: (u.profile_image_url || '').replace('_normal.', '_bigger.'),
+	url: `https://x.com/${u.username}`,
+	network: 'x',
+})
+
+const xText = (s = '') => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+
+async function searchXReplies(id) {
+	const q = new URLSearchParams({
+		query: `conversation_id:${id}`,
+		max_results: '100',
+		'tweet.fields': 'created_at,author_id,referenced_tweets,public_metrics',
+		expansions: 'author_id',
+		'user.fields': 'name,username,profile_image_url',
+	})
+	const res = await fetchJSON(`https://api.x.com/2/tweets/search/recent?${q}`, {
 		headers: { authorization: `Bearer ${env('X_BEARER_TOKEN')}` },
 	})
+	const users = new Map((res.includes?.users || []).map((u) => [u.id, u]))
+	return (res.data || []).map((t) => {
+		const user = users.get(t.author_id)
+		return {
+			id: t.id,
+			parentId: t.referenced_tweets?.find((r) => r.type === 'replied_to')?.id,
+			network: 'x',
+			author: xPerson(user),
+			text: stripLeadingMentions(xText(t.text)),
+			date: t.created_at,
+			url: `https://x.com/${user?.username || 'i'}/status/${t.id}`,
+			likes: t.public_metrics?.like_count || 0,
+		}
+	})
+}
+
+// Flattens a reply tree back into a list with parentId, so cached replies
+// can be merged with fresh ones.
+function flattenReplies(list = [], parentId) {
+	return list.flatMap(({ replies, ...r }) => [{ ...r, parentId }, ...flattenReplies(replies, r.id)])
+}
+
+function buildTree(flat, rootId) {
+	const nodes = new Map(flat.map((r) => [r.id, { ...r, replies: [] }]))
+	const roots = []
+	for (const n of nodes.values()) {
+		const parent = n.parentId !== rootId && nodes.get(n.parentId)
+		;(parent ? parent.replies : roots).push(n)
+		delete n.parentId
+	}
+	return roots
+}
+
+export async function readX({ id, url }, previous) {
+	const out = { url, counts: { likes: 0, reposts: 0, replies: 0 }, likes: [], reposts: [], replies: [] }
+	if (!env('X_BEARER_TOKEN')) return out
+
+	const [{ data }, found] = await Promise.all([
+		fetchJSON(`https://api.x.com/2/tweets/${id}?tweet.fields=public_metrics`, {
+			headers: { authorization: `Bearer ${env('X_BEARER_TOKEN')}` },
+		}),
+		optional(searchXReplies(id), null),
+	])
 	const m = data?.public_metrics || {}
 	out.counts = {
 		likes: m.like_count || 0,
 		reposts: (m.retweet_count || 0) + (m.quote_count || 0),
 		replies: m.reply_count || 0,
 	}
+
+	// Fresh results win; anything only in the cache (older than 7 days, or a
+	// failed search) is kept.
+	const merged = new Map(flattenReplies(previous?.replies, id).map((r) => [r.id, r]))
+	for (const r of found || []) merged.set(r.id, r)
+	out.replies = buildTree([...merged.values()], id)
 	return out
 }
 

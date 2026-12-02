@@ -1,27 +1,29 @@
 {# Likes, reposts and replies backfed from Bluesky, Mastodon and X. Filled in by /js/social.js from /api/social; stays hidden until the post has been syndicated. #}
 <section id="social" data-url="{{ page.url }}" hidden aria-labelledby="social-heading" class="max-w-7xl mx-auto px-5 mt-16 md:grid md:gap-x-10 md:grid-cols-10">
-  <div class="col-start-3 col-end-9 border-t border-gray-200 dark:border-gray-800 pt-10 text-gray-700 dark:text-gray-300">
-    <h2 id="social-heading" class="font-bold text-3xl tracking-tighter mb-2">Reactions</h2>
-    <p data-social="summary" class="text-sm text-gray-500 dark:text-gray-400 mb-8"></p>
+  <div class="col-start-3 col-end-9 border-t border-gray-200 dark:border-gray-800 pt-8 text-xs text-gray-700 dark:text-gray-300">
+    <h2 id="social-heading" class="font-bold text-xs tracking-widest uppercase text-black dark:text-white mb-5">Reactions</h2>
+    <p data-social="summary" hidden class="text-gray-500 dark:text-gray-400 mb-6"></p>
 
-    <div data-social="likes" hidden class="mb-8">
-      <h3 class="text-xs tracking-widest uppercase text-gray-400 mb-3"></h3>
+    <div data-social="likes" hidden class="mb-6">
+      <h3 class="flex items-center gap-2 mb-2 font-semibold"></h3>
       <ul class="flex flex-wrap pl-2"></ul>
+      <p data-social="names" class="mt-2"></p>
     </div>
 
-    <div data-social="reposts" hidden class="mb-8">
-      <h3 class="text-xs tracking-widest uppercase text-gray-400 mb-3"></h3>
+    <div data-social="reposts" hidden class="mb-6">
+      <h3 class="flex items-center gap-2 mb-2 font-semibold"></h3>
       <ul class="flex flex-wrap pl-2"></ul>
+      <p data-social="names" class="mt-2"></p>
     </div>
 
-    <div data-social="replies" hidden class="mb-8">
-      <h3 class="text-xs tracking-widest uppercase text-gray-400 mb-3"></h3>
-      <ol class="space-y-6"></ol>
+    <div data-social="replies" hidden class="mb-6">
+      <h3 class="flex items-center gap-2 mb-3 font-semibold"></h3>
+      <ol class="space-y-4"></ol>
     </div>
 
-    <p class="text-base">
+    <p>
       Join the conversation on
-      <span data-social="links" class="inline-flex gap-3 align-middle ml-1"></span>
+      <span data-social="links" class="inline-flex gap-2 align-middle ml-1"></span>
     </p>
   </div>
 </section>

@@ -22,7 +22,9 @@ async function readNetwork(name, net, ref, key) {
 	if (cached && Date.now() - cached.at < ttl) return cached.data
 
 	try {
-		const data = await net.read(ref)
+		// The previous copy lets a reader keep things the API no longer
+		// returns (X search only covers the last 7 days).
+		const data = await net.read(ref, cached?.data)
 		await blobs.setJSON(cacheKey, { at: Date.now(), data })
 		return data
 	} catch (err) {
