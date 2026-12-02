@@ -23,3 +23,6 @@ _site/
 # Claude Code
 CLAUDE.md
 .claude/
+
+# local one-off scripts (X sign-in)
+scripts/

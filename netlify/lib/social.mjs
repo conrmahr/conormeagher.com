@@ -263,30 +263,57 @@ export async function readMastodon({ id, url, instance }) {
 
 // ---------- X ----------
 
-export const xEnabled = () =>
-	!!(env('X_API_KEY') && env('X_API_SECRET') && env('X_ACCESS_TOKEN') && env('X_ACCESS_SECRET'))
+// Posting uses OAuth 2.0 user context (apps created from December 2026 can't
+// use OAuth 1.0a). Access tokens last ~2 hours, so each run swaps a refresh
+// token for a new access token. X rotates the refresh token on every use, so
+// the new one is saved in Blobs; X_REFRESH_TOKEN only seeds it.
+// Signing in again and setting a new X_REFRESH_TOKEN takes over from the
+// stored one.
+const X_TOKEN_URL = 'https://api.x.com/2/oauth2/token'
+const X_AUTH_KEY = 'auth/x'
 
-const rfc3986 = (s) =>
-	encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase())
+export const xEnabled = () => !!(env('X_CLIENT_ID') && env('X_REFRESH_TOKEN'))
 
-// OAuth 1.0a user-context header. JSON bodies are not part of the signature.
-function oauthHeader(method, url) {
-	const params = {
-		oauth_consumer_key: env('X_API_KEY'),
-		oauth_nonce: crypto.randomBytes(16).toString('hex'),
-		oauth_signature_method: 'HMAC-SHA1',
-		oauth_timestamp: Math.floor(Date.now() / 1000).toString(),
-		oauth_token: env('X_ACCESS_TOKEN'),
-		oauth_version: '1.0',
-	}
-	const paramString = Object.keys(params)
-		.sort()
-		.map((k) => `${rfc3986(k)}=${rfc3986(params[k])}`)
-		.join('&')
-	const base = [method.toUpperCase(), rfc3986(url), rfc3986(paramString)].join('&')
-	const key = `${rfc3986(env('X_API_SECRET'))}&${rfc3986(env('X_ACCESS_SECRET'))}`
-	params.oauth_signature = crypto.createHmac('sha1', key).update(base).digest('base64')
-	return 'OAuth ' + Object.keys(params).map((k) => `${rfc3986(k)}="${rfc3986(params[k])}"`).join(', ')
+const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex')
+
+// Exchanges a refresh token at X's token endpoint. Confidential clients
+// (with X_CLIENT_SECRET) authenticate with Basic auth; public ones send only
+// client_id.
+export async function xTokenRequest(params) {
+	const id = env('X_CLIENT_ID')
+	const secret = env('X_CLIENT_SECRET')
+	const headers = { 'content-type': 'application/x-www-form-urlencoded' }
+	if (secret) headers.authorization = 'Basic ' + Buffer.from(`${id}:${secret}`).toString('base64')
+	return fetchJSON(X_TOKEN_URL, {
+		method: 'POST',
+		headers,
+		body: new URLSearchParams({ ...params, client_id: id }).toString(),
+	})
+}
+
+let xAccess // { token, expiresAt }, reused within one function run
+
+async function xAccessToken() {
+	if (xAccess && Date.now() < xAccess.expiresAt) return xAccess.token
+
+	const blobs = store()
+	const seed = env('X_REFRESH_TOKEN')
+	const saved = await blobs.get(X_AUTH_KEY, { type: 'json' })
+	// Use the stored (rotated) token unless X_REFRESH_TOKEN changed since it
+	// was seeded, which means X was signed in to again.
+	const fromStore = saved?.refreshToken && saved.seed === sha256(seed)
+	const refreshToken = fromStore ? saved.refreshToken : seed
+
+	const res = await xTokenRequest({ grant_type: 'refresh_token', refresh_token: refreshToken })
+	// Save the rotated refresh token before anything else can fail; the old
+	// one no longer works.
+	await blobs.setJSON(X_AUTH_KEY, {
+		refreshToken: res.refresh_token,
+		seed: sha256(seed),
+		updatedAt: new Date().toISOString(),
+	})
+	xAccess = { token: res.access_token, expiresAt: Date.now() + ((res.expires_in ?? 7200) - 60) * 1000 }
+	return xAccess.token
 }
 
 export async function postToX(post) {
@@ -296,7 +323,7 @@ export async function postToX(post) {
 	const text = compose(post, { limit: 280, urlLength: 23 })
 	const { data } = await fetchJSON(endpoint, {
 		method: 'POST',
-		headers: { authorization: oauthHeader('POST', endpoint), 'content-type': 'application/json' },
+		headers: { authorization: `Bearer ${await xAccessToken()}`, 'content-type': 'application/json' },
 		body: JSON.stringify({ text }),
 	})
 	const user = env('X_USERNAME', xUsername())
