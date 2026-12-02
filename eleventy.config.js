@@ -40,6 +40,8 @@ export default function (eleventyConfig) {
 
 	eleventyConfig.addFilter('xUsername', xUsername)
 	eleventyConfig.addFilter('fediverseHandle', fediverseHandle)
+	// A post's own tags, without the internal `posts`/`works` collection tags.
+	eleventyConfig.addFilter('postTags', (tags = []) => tags.filter((t) => t !== 'posts' && t !== 'works'))
 
 	eleventyConfig.addShortcode('respimg', (path, alt, style) => {
 		const fetchBase = `https://res.cloudinary.com/${eleventyConfig.cloudinaryCloudName}/image/upload/`
