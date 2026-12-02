@@ -35,6 +35,8 @@ export default function (eleventyConfig) {
 			return false
 		}
 	})
+	// Lets listings show drafts (with a badge) under `npm start` only.
+	eleventyConfig.addGlobalData('showDrafts', () => process.env.ELEVENTY_RUN_MODE !== 'build')
 
 	eleventyConfig.addFilter('xUsername', xUsername)
 	eleventyConfig.addFilter('fediverseHandle', fediverseHandle)
@@ -106,11 +108,9 @@ export default function (eleventyConfig) {
 		})
 		.use(markdownItFootnote)
 
-		markdownLibrary.renderer.rules.footnote_block_open = () => (
-			'<section class="col-start-3 col-end-9">\n' +
-			'<ol class="footnotes-list">\n'
-		  );
-		  
+	markdownLibrary.renderer.rules.footnote_block_open = () =>
+		'<section class="footnotes col-start-3 col-end-9" aria-label="Footnotes">\n' +
+		'<ol class="footnotes-list">\n'
 	eleventyConfig.setLibrary('md', markdownLibrary)
 
 	eleventyConfig.addFilter('readableDate', (dateObj) => {
