@@ -417,6 +417,9 @@ export async function readX({ id, url }, previous) {
 	// failed search) is kept.
 	const merged = new Map(flattenReplies(previous?.replies, id).map((r) => [r.id, r]))
 	for (const r of found || []) merged.set(r.id, r)
+	// The conversation search also returns the post itself; it isn't a reply.
+	// (Also drops it from copies cached before this check existed.)
+	merged.delete(id)
 	out.replies = buildTree([...merged.values()], id)
 	return out
 }
