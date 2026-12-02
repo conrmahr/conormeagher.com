@@ -22,6 +22,28 @@ h6 {
 	@apply text-purple-800 font-medium underline hover:text-purple-900 active:bg-yellow-200 dark:text-yellow-200 dark:hover:text-yellow-400;
 }
 
+/* Footnotes: plain superscript refs and a compact list under the post. */
+.post .footnote-ref a,
+.post a.footnote-backref {
+	@apply no-underline;
+}
+
+.post .footnote-ref a {
+	@apply ml-0.5 text-xs font-semibold;
+}
+
+.post .footnotes {
+	@apply pt-6 border-t border-gray-200 dark:border-gray-800 text-sm text-gray-500 dark:text-gray-400;
+}
+
+.post .footnotes ol {
+	@apply mb-0 space-y-1;
+}
+
+.post .footnotes p {
+	@apply mb-0;
+}
+
 .post h3,
 .post h4 {
 	@apply font-bold text-3xl tracking-tighter mb-2 text-gray-800 dark:text-white mt-14;

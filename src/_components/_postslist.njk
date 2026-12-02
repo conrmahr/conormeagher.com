@@ -1,6 +1,6 @@
 <ol class="col-start-1 col-end-9">
   {% for post in postslist %}
-    {% if post.data.published %}
+    {% if post.data.published or showDrafts %}
     <li class="py-8 border-t border-gray-200 dark:border-gray-800 md:py-20 md:pb-10 md:mb-10">
       <article class="md:grid md:grid-cols-6 md:gap-10">
         {% if post.data.featuredImg %}
@@ -23,6 +23,9 @@
             >
               {% if post.data.title %}{{ post.data.title }}{% else %}<code>{{ post.url }}</code>{% endif %}
             </a>
+            {% if not post.data.published %}
+              <span class="ml-2 align-middle text-xs font-bold uppercase tracking-widest py-1 px-2 rounded-full text-purple-800 bg-purple-100 dark:text-yellow-900 dark:bg-yellow-400">Draft</span>
+            {% endif %}
           </h3>
 
           <p class="pt-6 text-gray-800 dark:text-gray-300 text-lg"> {{ post.data.subHeading }} <time datetime="{{ post.date | htmlDateString }}" class="font-serif whitespace-nowrap text-gray-600 dark:text-gray-400 italic">&mdash; {{ post.date | readableDate }}</time></p>
