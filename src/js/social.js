@@ -5,7 +5,7 @@ const root = document.getElementById('social')
 const NETWORKS = {
 	bluesky: 'Bluesky',
 	mastodon: 'Mastodon',
-	x: 'X',
+	x: 'Twitter', // matches the bird icon
 }
 const FACE_LIMIT = 40
 
@@ -20,8 +20,8 @@ const ICONS = {
 function icon(net) {
 	const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
 	svg.setAttribute('viewBox', '0 0 24 24')
-	svg.setAttribute('width', '20')
-	svg.setAttribute('height', '20')
+	svg.setAttribute('width', '16')
+	svg.setAttribute('height', '16')
 	svg.setAttribute('fill', 'currentColor')
 	svg.setAttribute('aria-hidden', 'true')
 	const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
@@ -39,8 +39,10 @@ const el = (tag, cls, text) => {
 }
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`
 const safeUrl = (u) => (/^https:\/\//.test(u || '') ? u : null)
+// Counts every reply in a thread tree.
+const countReplies = (list = []) => list.reduce((n, r) => n + 1 + countReplies(r.replies), 0)
 
-function avatar(person, size = 'w-9 h-9') {
+function avatar(person, size = 'w-7 h-7') {
 	const src = safeUrl(person.avatar)
 	if (src) {
 		const img = el('img', `${size} rounded-full bg-gray-200 dark:bg-gray-700 object-cover`)
@@ -48,10 +50,10 @@ function avatar(person, size = 'w-9 h-9') {
 		img.alt = ''
 		img.loading = 'lazy'
 		img.decoding = 'async'
-		img.width = img.height = 36
+		img.width = img.height = 28
 		return img
 	}
-	return el('span', `${size} rounded-full bg-gray-300 dark:bg-gray-700 inline-flex items-center justify-center text-xs font-bold`, (person.name || '?')[0])
+	return el('span', `${size} rounded-full bg-gray-300 dark:bg-gray-700 inline-flex items-center justify-center text-[10px] font-bold`, (person.name || '?')[0])
 }
 
 function personLink(person, child) {
@@ -65,13 +67,37 @@ function personLink(person, child) {
 	return a
 }
 
+const NAME_LIMIT = 3
+
+// "391 likes" as a count bubble plus a label.
+function heading(h3, total, one, many = one + 's') {
+	const bubble = el('span', 'inline-flex items-center justify-center min-w-8 px-2 py-0.5 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs font-medium tabular-nums', String(total))
+	h3.replaceChildren(bubble, el('span', 'text-black dark:text-white', total === 1 ? one : many))
+}
+
+// "natalie.sh, kripod.dev, ishadeed.com and 364 more"
+function names(box, people, total) {
+	const shown = people.slice(0, NAME_LIMIT)
+	const more = total - shown.length
+	const p = box.querySelector('[data-social="names"]')
+	shown.forEach((person, i) => {
+		const isLast = i === shown.length - 1
+		if (i > 0) p.append(isLast && more <= 0 ? ' and ' : ', ')
+		const a = personLink(person, document.createTextNode(person.handle.replace(/^@/, '')))
+		a.className = 'text-purple-800 dark:text-yellow-200 hover:underline'
+		p.append(a)
+	})
+	if (more > 0) p.append(` and ${more} more`)
+}
+
 function facepile(key, people, total, verb) {
 	const box = root.querySelector(`[data-social="${key}"]`)
-	// The heading shows whenever there's a count, even if it's all X (counts
-	// only, no avatars); then the heading just has no faces under it.
 	if (!total) return
 	box.hidden = false
-	box.querySelector('h3').textContent = plural(total, verb)
+	heading(box.querySelector('h3'), total, verb)
+	// Only X (counts, no people): just the bubble heading, no faces or names.
+	if (!people.length) return
+
 	const ul = box.querySelector('ul')
 	for (const p of people.slice(0, FACE_LIMIT)) {
 		const li = el('li', '-ml-2')
@@ -84,31 +110,32 @@ function facepile(key, people, total, verb) {
 	// only counts people we actually have avatars for (Bluesky/Mastodon).
 	const rest = people.length - FACE_LIMIT
 	if (rest > 0) {
-		ul.append(el('li', '-ml-2 w-9 h-9 rounded-full bg-gray-100 dark:bg-gray-800 ring-2 ring-white dark:ring-gray-900 inline-flex items-center justify-center text-xs font-bold', `+${rest}`))
+		ul.append(el('li', '-ml-2 w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-800 ring-2 ring-white dark:ring-gray-900 inline-flex items-center justify-center text-[10px] font-bold', `+${rest}`))
 	}
+	names(box, people, total)
 }
 
 function reply(r) {
 	const li = el('li', '')
-	const head = el('div', 'flex items-center gap-3 mb-1')
+	const head = el('div', 'flex items-center gap-2 mb-1')
 	head.append(personLink(r.author, avatar(r.author)))
 
-	const who = el('div', 'leading-tight text-sm')
+	const who = el('div', 'leading-tight')
 	const name = personLink(r.author, el('span', 'font-semibold text-gray-900 dark:text-white hover:underline', r.author.name))
 	who.append(name, el('span', 'block text-gray-500 dark:text-gray-400', r.author.handle))
 	head.append(who)
 
-	const meta = el('a', 'ml-auto text-xs text-gray-500 dark:text-gray-400 hover:underline whitespace-nowrap')
+	const meta = el('a', 'ml-auto text-gray-500 dark:text-gray-400 hover:underline whitespace-nowrap')
 	meta.href = safeUrl(r.url) || '#'
 	meta.target = '_blank'
 	meta.rel = 'noreferrer'
 	meta.textContent = `${dateFmt.format(new Date(r.date))} · ${NETWORKS[r.network]}`
 	head.append(meta)
 
-	li.append(head, el('p', 'pl-12 whitespace-pre-line break-words text-base', r.text))
+	li.append(head, el('p', 'pl-9 whitespace-pre-line break-words', r.text))
 
 	if (r.replies?.length) {
-		const ol = el('ol', 'mt-4 ml-4 pl-6 border-l-2 border-gray-200 dark:border-gray-800 space-y-4')
+		const ol = el('ol', 'mt-3 ml-3 pl-4 border-l-2 border-gray-200 dark:border-gray-800 space-y-3')
 		r.replies.forEach((c) => ol.append(reply(c)))
 		li.append(ol)
 	}
@@ -136,19 +163,23 @@ async function load() {
 		linkBox.append(a)
 	}
 
-	const { likes, reposts, replies } = data.counts
-	root.querySelector('[data-social="summary"]').textContent =
-		likes + reposts + replies
-			? [plural(likes, 'like'), plural(reposts, 'repost'), plural(replies, 'reply', 'replies')].join(' · ')
-			: 'No reactions yet. Be the first.'
+	const { likes, reposts } = data.counts
+	// Replies are counted from what's actually listed, so the number always
+	// matches the replies on the page (X can count replies it won't return).
+	const replies = countReplies(data.replies)
+	if (!(likes + reposts + replies)) {
+		const summary = root.querySelector('[data-social="summary"]')
+		summary.textContent = 'No reactions yet. Be the first.'
+		summary.hidden = false
+	}
 
 	facepile('likes', data.likes, Math.max(likes, data.likes.length), 'like')
 	facepile('reposts', data.reposts, Math.max(reposts, data.reposts.length), 'repost')
 
-	if (data.replies.length) {
+	if (replies) {
 		const box = root.querySelector('[data-social="replies"]')
 		box.hidden = false
-		box.querySelector('h3').textContent = plural(replies, 'reply', 'replies')
+		heading(box.querySelector('h3'), replies, 'reply', 'replies')
 		data.replies.forEach((r) => box.querySelector('ol').append(reply(r)))
 	}
 
