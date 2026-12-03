@@ -18,11 +18,6 @@ export default function (eleventyConfig) {
 	eleventyConfig.addPassthroughCopy('./src/js')
 	eleventyConfig.addPassthroughCopy('./src/_redirects')
 
-	// Eleventy skips .gitignore'd paths by default, which would hide the
-	// gitignored src/posts/drafts/ folder from `npm start` too.
-	// node_modules and _site are still ignored without it.
-	eleventyConfig.setUseGitIgnore(false)
-
 	eleventyConfig.addPlugin(pluginNavigation)
 	eleventyConfig.addPlugin(pluginRss)
 	eleventyConfig.addPlugin(pluginSyntaxHighlight)
