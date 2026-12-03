@@ -26,3 +26,6 @@ CLAUDE.md
 
 # local one-off scripts (X sign-in)
 scripts/
+
+# unpublished post drafts (move to src/posts/YYYY/MM/ to publish)
+src/posts/drafts/
