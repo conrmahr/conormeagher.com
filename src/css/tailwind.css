@@ -83,6 +83,10 @@ h6 {
 	@apply italic sm:text-lg dark:text-white;
 }
 
+.post kbd {
+	@apply inline-block px-1.5 py-0.5 text-sm leading-none whitespace-nowrap rounded-md border border-gray-300 border-b-2 bg-white text-gray-800 shadow-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100;
+}
+
 /* prism */
 /*
 Name: Duotone Dark
