@@ -17,7 +17,7 @@ published: true
 
 > Day 12 of [Blogvent](/tags/Blogvent/), where I publish one post per day until Dec. 25th.
 
-Many have said that I'm a deep thinker: someone who likes to analyze before making any rash decisions. Cool and collected. That may be true, but inside my brain, it's like a party and everybody's invited. My thoughts and ideas bounce off the walls of my head until I can get them recorded in an [Obsidian](https://obsidian.md) note. That can be hard when you're not at your computer or don't want to type it out on your phone. That's when I thought a smart wearable like the Pebble Index 01 could give me a more productive way of doing it.
+Many have said that I'm a deep thinker: someone who likes to analyze before making any rash decisions. Cool and collected. That may be true, but inside my brain, it's like a party and everybody's invited. My thoughts and ideas bounce off the walls of my head until I can get them recorded in an [Obsidian](https://obsidian.md) note. That can be hard when you're not at your computer or don't want to type it out on your phone. That's when I thought a smart wearable like the [Pebble Index 01](https://repebble.com/index) could give me a more productive way of doing it.
 
 The journey started when I pre-ordered it in the first batch a year ago, thinking it would be a good way to get my voice notes and thoughts into Obsidian without interrupting whatever I was doing. The excitement was delayed: I waited 7 months before it shipped, and even then I had to reach out to their support:
 
