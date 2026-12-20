@@ -22,6 +22,8 @@ export default async (req) => {
 	const res = await fetch(new URL('/syndication.json', origin))
 	if (!res.ok) return new Response(`manifest fetch failed: ${res.status}`, { status: 500 })
 	const posts = await res.json()
+	// The manifest is newest first; post oldest first so catch-ups go out in order.
+	posts.sort((a, b) => new Date(a.date) - new Date(b.date))
 
 	const blobs = store()
 	const cutoff = Date.now() - MAX_AGE_DAYS * 864e5
