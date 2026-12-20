@@ -200,6 +200,9 @@ importers:
       '@tailwindcss/cli':
         specifier: ^4.3.5
         version: 4.3.5
+      eleventy-plugin-llms:
+        specifier: ^0.1.0
+        version: 0.1.0
       markdown-it-anchor:
         specifier: ^10.1.0
         version: 10.1.0(markdown-it@15.0.3)
@@ -833,6 +836,9 @@ packages:
 
   eleventy-plugin-embed-twitter@1.4.4:
     resolution: {integrity: sha512-/kuhadO7Ap/nlJ0rd8JD+PFRcI0NwOwTAwkgOhWaTIHrvHkx7+rJKR9wmFFCGIa8kcc/uc8FUEtxbpsvuAed8A==}
+
+  eleventy-plugin-llms@0.1.0:
+    resolution: {integrity: sha512-6DBdGAQ4VFJJdx0xdW73AXGcfwgiEwuszprIlTLXYnvBodfeXlBkhnBeX3gqFmJ/QYL0ojLiRaBW0JnDwJTf3Q==}
 
   eleventy-plugin-vimeo-embed@1.4.0:
     resolution: {integrity: sha512-GaDCi3b4gFx+TSzTEPjHlcGPqDBc8tQwJIQqkFMfkFBEnwMpC8fYLh8x31DLJ9C7R7Qh1FGVrb+A6qgKt//IqA==}
@@ -2087,6 +2093,8 @@ snapshots:
       deepmerge: 4.3.1
     transitivePeerDependencies:
       - supports-color
+
+  eleventy-plugin-llms@0.1.0: {}
 
   eleventy-plugin-vimeo-embed@1.4.0: {}
 

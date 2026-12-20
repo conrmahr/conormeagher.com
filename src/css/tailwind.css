@@ -44,6 +44,35 @@ h6 {
 	@apply mb-0;
 }
 
+/* Flash the footnote (or the ref, via the back link) just jumped to. */
+.post .footnote-item:target p,
+.post .footnote-ref a:target {
+	--highlight: #ffee00;
+	border-radius: 0.125rem;
+	animation: footnote-highlight 2s ease-out;
+}
+
+.post .footnote-item:target p {
+	width: fit-content;
+}
+
+@media (prefers-color-scheme: dark) {
+	.post .footnote-item:target p,
+	.post .footnote-ref a:target {
+		--highlight: rgb(255 238 0 / 0.4);
+	}
+}
+
+@keyframes footnote-highlight {
+	0%,
+	50% {
+		background-color: var(--highlight);
+	}
+	100% {
+		background-color: transparent;
+	}
+}
+
 .post h3,
 .post h4 {
 	@apply font-bold text-3xl tracking-tighter mb-2 text-gray-800 dark:text-white mt-14;
