@@ -21,7 +21,7 @@ With more people using AI instead of a search engine, it's important that your w
 
 It's also important to define how you use AI yourself, and an AI manifesto is a good way to do that.[^2] You can read mine at [/ai](/ai/).
 
-You can write the `llms.txt` files by hand, but that gets very tedious if you have a decent number of blog posts or pages. In my case, I used an 11ty plugin that generates them on every build, dynamically grabbing all of my pages and blog posts and putting them in the text files. Here are the simple steps to do it on your own 11ty site.
+You can write the `llms.txt` files by hand, but that gets very tedious if you have a decent number of blog posts or pages. In my case, I used an 11ty plugin that generates them on every build, dynamically grabbing all of my pages and blog posts and putting them in the text files.[^3] Here are the simple steps to do it on your own [11ty](https://www.11ty.dev) site.
 
 ## 1. Install the plugin
 
@@ -81,5 +81,6 @@ Commit your config, `package.json`, and lockfile together, then push. After your
 
 [^1]: [The /llms.txt file, v2.1](https://llmstxt.org/). Retrieved December 19, 2026.
 [^2]: [The /ai 'manifesto'](https://www.bydamo.la/p/ai-manifesto). Posted March 4, 2024.
+[^3]: [cmaas/eleventy-plugin-llms](https://github.com/cmaas/eleventy-plugin-llms). Retrieved December 19, 2026.
 
 </div>
