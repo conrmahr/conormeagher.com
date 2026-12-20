@@ -14,6 +14,7 @@ featured: true
 tasks: Third-Party APIs
 year: 2025
 date: 2025-12-31
+excludeFromLlms: true
 ---
 
 <div class="col-start-3 col-end-9">

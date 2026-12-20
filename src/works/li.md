@@ -15,6 +15,7 @@ span: true
 tasks: Engineering Management & Development
 year: 2026
 date: 2026-03-26
+excludeFromLlms: true
 ---
 
 <div class="col-start-3 col-end-9">

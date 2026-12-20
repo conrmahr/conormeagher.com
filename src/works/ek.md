@@ -14,6 +14,7 @@ featured: true
 tasks: Engineering Management & Development
 year: 2025
 date: 2025-07-03
+excludeFromLlms: true
 ---
 
 <div class="col-start-3 col-end-6">

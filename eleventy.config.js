@@ -8,6 +8,7 @@ import markdownItFootnote from 'markdown-it-footnote'
 import pluginRss from '@11ty/eleventy-plugin-rss'
 import pluginSyntaxHighlight from '@11ty/eleventy-plugin-syntaxhighlight'
 import embedEverything from 'eleventy-plugin-embed-everything'
+import eleventyPluginLlms from 'eleventy-plugin-llms'
 import { xUsername, fediverseHandle } from './lib/socials.js'
 
 export default function (eleventyConfig) {
@@ -24,6 +25,18 @@ export default function (eleventyConfig) {
 	eleventyConfig.addPlugin(embedEverything, {
 		add: ['twitter', 'soundcloud', 'youtube']
 	  });
+	eleventyConfig.addPlugin(eleventyPluginLlms, {
+		siteUrl: 'https://conr.dev',
+		headerText: [
+			'# conr.dev',
+			'',
+			'> The personal blog and portfolio of Conor Meagher. Tech posts to educate, elevate, but mostly entertain.',
+			'',
+			'## Pages',
+			''
+		].join('\n')
+	})
+
 	eleventyConfig.setDataDeepMerge(true)
 
 	// Drafts: posts without `published: true` are left out of production
