@@ -17,7 +17,7 @@ published: true
 
 > Day 24 of [Blogvent](/tags/Blogvent/), where I publish one post per day until Dec. 25th.
 
-With only two days left to blog, I would like to do some reflecting on what I've learned after writing 23 blog posts in 23 days. Nothing earth-shattering, but some good points for myself if I want to keep posting consistently.
+We made it! This is the last post of Blogvent and I would like to do some reflecting on what I've learned after writing 24 blog posts in 24 days. Nothing earth-shattering, but some good points for myself if I want to keep posting consistently.
 
 ### Drafts Folder
 Making a subfolder named drafts and adding the folder to `.gitignore` was the biggest win out of this challenge. I could pre-make 25 `.md` files with my blog template and increment them by day. This kept me on track, and I didn't have to think about it.
